@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roster Quiz</title>
+<style>
+  body{font:16px/1.4 system-ui,sans-serif;max-width:520px;margin:32px auto;padding:0 16px;color:#222}
+  h1{font-size:20px} button{font:inherit;padding:8px 14px;margin:4px 4px 4px 0;cursor:pointer}
+  input,select,textarea{font:inherit;padding:6px;width:100%;box-sizing:border-box}
+  textarea{height:260px;font-family:monospace;font-size:13px}
+  label{display:block;margin-top:10px;font-size:13px;color:#555}
+  .given{background:#f1f1f1;padding:6px 8px;border-radius:4px}
+  .ok{color:#1a7f37}.bad{color:#c62828}
+  li{margin:6px 0} small{color:#666}
+  #bar{color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Roster Quiz</h1>
+<div id="app"></div>
+<script>
+const ALL = ['first','last','year','school','major','minor'];
+let F = ALL.filter(f=>f!=='school');
+const LABEL = {first:'First name',last:'Last name',year:'Year',school:'School',major:'Major',minor:'Minor'};
+const YEARS = ['Sophomore','Junior','Senior'];
+const SCHOOLS = ['Ross','LSA','Engineering','Kinesiology'];
+const SAMPLE = `first,last,year,school,major,minor
+Abby,Collins,Senior,LSA,Econ,None
+Alison,Jiang,Senior,LSA,Econ,BBA
+Anish,Thatiparthi,Senior,Ross,BBA,Sustainability
+Antra,Shah,Senior,Ross,BBA,Entrepreneurship
+Bashar,Fakhoury,Senior,Ross,BBA,Philosophy
+Bernardo,Campos,Senior,Ross,BBA,None
+Blake,Dunkley,Senior,Ross,BBA,None
+Brian,Fang,Senior,Ross,BBA; Stats,Real Estate
+Caden,Ojibway,Senior,LSA,Econ,Public Policy
+Chris,Zhobro,Senior,Engineering,Data Science,BBA
+Evan,Carter,Senior,Ross,BBA,None
+George,Perakis,Senior,Ross,BBA,Political Science
+Jerry,Yang,Senior,Ross,BBA; Stats,Oceanography
+Kaitlyn,Chee,Senior,Ross,BBA,UI/UX Design
+Kaitlyn,Ko,Senior,Ross,BBA,Electrical Engineering
+Koko,Tanigawa,Senior,Ross,BBA,UI/UX Design
+Lexyrocio,Aguirre,Senior,LSA,Econ,Real Estate
+Marla,Haque,Senior,LSA,Econ,BBA
+Nandi,Patel,Senior,Ross,BBA,None
+Peter,Gottschalk,Senior,Ross,BBA,German Studies
+Pranay,Shah,Senior,LSA,Econ,None
+Quinn,Finerty,Senior,Ross,BBA,CS
+Raphael,Fagundes,Senior,Ross,BBA,None
+Saniya,Sinkar,Senior,Ross,BBA,CS
+Sianna,Khandhar,Senior,Engineering,IOE,International Minor for Engineers
+Suhita,Chintalacharuvu,Senior,Ross,BBA,Political Science
+Sydney,Rosenberg,Senior,LSA,Organizational Studies,None
+Tarun,Uppuluri,Senior,LSA,Data Science,Math
+Varun,Sukhavasi,Senior,LSA,Data Science; Econ,None
+Wentai,Zhao,Senior,Engineering,Computer Engineering,Math; Stats
+Aby,Kovacs,Junior,Ross,BBA,None
+Alex,Patterson,Junior,Ross,BBA,None
+Alissia,Anghel,Junior,Ross,BBA,Public Policy
+Anthony,Black,Junior,Ross,BBA,None
+Avinash,Shah,Junior,Ross,BBA,Data Science
+Brandon*,Hofmeister,Junior,Ross,BBA,None
+Elena,Padley,Junior,LSA,BBA,History
+Emily,Shin,Junior,Ross,BBA,Asian Languages and Cultures
+Ignacio,Rivero,Junior,Engineering,IOE,BBA
+Jack,Bender,Junior,Ross,BBA,None
+Jack,Davenport,Junior,Ross,BBA,None
+Jazz,Rathod,Junior,Ross,BBA,HCAI
+Julian,Ahluwalia,Junior,Ross,BBA,None
+Kristen,Lau,Junior,Ross,BBA,None
+Kyra,Wong,Junior,Ross,BBA,None
+Lasya,Kolli,Junior,Ross,BBA,None
+Lucas,San Miguel,Junior,Ross,BBA,None
+Manav,Gupta,Junior,Ross,BBA,None
+Matt,Zhao,Junior,LSA,Econ,None
+Maximilian,Hampel,Junior,Ross,BBA,None
+Nish,Palepu,Junior,Ross,BBA,CS
+Noni,Chandrakant,Junior,Engineering,Chemical Engineering,None
+Ohm,Kumblekere,Junior,Engineering,CS,Math
+Paula,Fishman,Junior,LSA,Econ,None
+Rafaela,Katayama,Junior,Ross,BBA,None
+Riley,Potter,Junior,Ross,BBA,None
+Ryan,Aggarwal,Junior,Ross,BBA,None
+Saaj,Mann,Junior,Ross,BBA,None
+Sruthi,Tenneti,Junior,LSA,Public Policy - Ford,BBA
+Suzanna,Mettelman,Junior,Ross,BBA,None
+Tommy,Troso,Junior,Ross,BBA,None
+Zain,Syed,Junior,Ross,BBA,None
+Aanika*,Parekh,Sophomore,Ross,BBA,Asian Studies
+Alicia,Umeorah,Sophomore,Ross,BBA,None
+Aritra*,Ganti,Sophomore,LSA,Math,None
+Caitlyn,Chin,Sophomore,LSA,Econ,Data Science
+Charlie,Chappus,Sophomore,Ross,BBA; Spanish,Public Policy
+Chris*,Bai,Sophomore,Ross,BBA,None
+Christina*,Si,Sophomore,Ross,BBA,Art History
+Eduardo*,Mousinho,Sophomore,Ross,BBA,Italian; Philosophy
+Ishwar*,Jayaraman,Sophomore,Engineering,Biomedical Engineering,Entrepreneurship
+Joanna,Liu,Sophomore,Ross,BBA,Entrepreneurship
+Justin,Rodriguez,Sophomore,Ross,BBA,None
+Lauren,White,Sophomore,LSA,Econ,BBA; French
+Likith,Tipirneni,Sophomore,Ross,BBA,Stats
+Madilyn*,Ashmead,Sophomore,Ross,BBA,Entrepreneurship
+Matthew*,DiAddezio,Sophomore,Ross,BBA,Financial Math
+Neev,Baruah,Sophomore,Ross,BBA,None
+Nicholas,Saraiva,Sophomore,Ross,BBA,Philosophy
+Noah*,Bartley,Sophomore,Kinesiology,Sport Management,Econ
+Pareesa*,Mangal,Sophomore,Ross,BBA,Stats
+Pranav*,Menon,Sophomore,LSA,Econ,Financial Math
+Prisha*,Bhandari,Sophomore,Ross,BBA,None
+Prisha*,Malani,Sophomore,LSA,Econ,BBA; CS
+Reese*,Danhauer,Sophomore,Ross,BBA,None
+Rianna*,Nikhade,Sophomore,Engineering,CS,None
+Risha*,Kohli,Sophomore,Ross,BBA,HCAI; Art History
+Sam,Dehlin,Sophomore,Ross,BBA,Sustainability
+Shiv,Bhatia,Sophomore,Ross,BBA; Information Analysis,None
+Shriya*,Chahal,Sophomore,Engineering,IOE,Math; HCAI
+Sohann*,Renac,Sophomore,Ross,BBA,Spanish
+Uma,Rao,Sophomore,LSA,Econ,Spanish
+Vikram*,Akkala,Sophomore,LSA,CS,Math
+Woohyeok*,Ji,Sophomore,Ross,Stats; Econ,None`;
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const norm = s => (s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const isNone = s => ['','none','n/a','no minor','-'].includes(norm(s));
+const ALIAS = {'business':'bba','computer science':'cs','comp sci':'cs','compsci':'cs','industrial and operations engineering':'ioe','industrial operations engineering':'ioe','industrial and operations eng':'ioe','industrial operations eng':'ioe',
+  'economics':'econ','statistics':'stats','stat':'stats','mathematics':'math','maths':'math','human-centered artificial intelligence':'hcai','human centered ai':'hcai','human-centered ai':'hcai','human centered artificial intelligence':'hcai'};
+const FULL = {}; for(const [k,v] of Object.entries(ALIAS)) (FULL[v]=FULL[v]||[]).push(k);
+const parts = s => norm(s).split(/\s*[;,\/&]\s*/).filter(Boolean).map(p=>ALIAS[p]||p);
+const lev = (a,b) => { const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]); for(let j=0;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length] };
+const close = (a,b) => a===b || [b,...(FULL[b]||[])].some(t=>t.length>3 && lev(a,t) <= Math.floor(t.length/4));   // typo tolerance, short names (cs, bba, ioe) must be exact
+const fuzzy = (a,b) => { const A=parts(a),B=parts(b); if(A.length!==B.length) return false; const used=new Set();
+  return B.every(x=>{ const i=A.findIndex((y,k)=>!used.has(k)&&close(y,x)); if(i<0) return false; used.add(i); return true }) };
+const same = (f,a,b) => (f==='major'||f==='minor') ? (isNone(a)&&isNone(b)) || fuzzy(a,b) : norm(a)===norm(b);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let people=[], queue=[], idx=0, results=[], q=null;
+
+function parse(text){
+  return text.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.split(/\t|,/).map(x=>x.trim()))
+    .filter(r=>r.length>=5 && norm(r[0])!=='first')
+    .map(r=>({first:r[0],last:r[1],year:r[2],school:r[3],major:r[4],minor:r[5]||'None'}));
+}
+
+function setup(){
+  const saved = localStorage.getItem('roster2') || SAMPLE;
+  app.innerHTML = `<p>Paste your roster, one person per line: <code>first,last,year,school,major,minor</code> (separate multiple majors/minors with <code>;</code>) (tabs from a spreadsheet work too).</p>
+    <textarea id="data">${esc(saved)}</textarea><br>
+    <label><input type="checkbox" id="sch" style="width:auto"> Quiz on school too (Ross, LSA, ...)</label>
+    <button id="go">Start quiz</button> <small id="err" class="bad"></small>`;
+  $('#go').onclick = () => {
+    const p = parse($('#data').value);
+    if(p.length<2){ $('#err').textContent='Need at least 2 valid rows.'; return }
+    localStorage.setItem('roster2',$('#data').value);
+    people=p; F=ALL.filter(f=>$('#sch').checked||f!=='school'); start(shuffle(p));
+  };
+}
+
+// pick given fields that uniquely identify the person; the rest are blanks
+function makeQuestion(p){
+  const subsets=[];
+  for(let m=1;m<(1<<F.length)-1;m++){ const g=F.filter((_,i)=>m>>i&1); if(g.length<=2) subsets.push(g) }
+  for(const g of shuffle(subsets)){
+    const matches = people.filter(o=>g.every(f=>same(f,o[f],p[f])));
+    if(matches.length===1) return {p,given:g};
+  }
+  return {p,given:['first','last']};
+}
+
+function start(list){ queue=list; idx=0; results=[]; show() }
+
+function show(){
+  if(idx>=queue.length) return summary();
+  q=makeQuestion(queue[idx]);
+  const blanks=F.filter(f=>!q.given.includes(f));
+  app.innerHTML = `<div id="bar">${idx+1} / ${queue.length}</div>
+    ${q.given.map(f=>`<label>${LABEL[f]}</label><div class="given">${esc(q.p[f])}</div>`).join('')}
+    <hr>
+    ${blanks.map(f=> (f==='year'||f==='school')
+      ? `<label>${LABEL[f]}</label><select data-f="${f}"><option value="">—</option>${(f==='year'?YEARS:SCHOOLS).map(y=>`<option>${y}</option>`).join('')}</select>`
+      : `<label>${LABEL[f]}${f==='minor'?' (blank = none)':''}</label><input data-f="${f}" autocomplete="off">${f==='major'||f==='minor'?'<small>BBA = business, CS = computer science, IOE = industrial &amp; operations eng, Econ, Stats, Math, HCAI. Small typos are OK.</small>':''}`).join('')}
+    <p><button id="sub">Submit</button></p>`;
+  const first=app.querySelector('[data-f]'); first&&first.focus();
+  $('#sub').onclick=submit;
+  app.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#sub')&&$('#sub').click() } };
+}
+
+function submit(){
+  const answers={}, wrong=[];
+  app.querySelectorAll('[data-f]').forEach(el=>{
+    const f=el.dataset.f; answers[f]=el.value;
+    if(!same(f,el.value,q.p[f])) wrong.push(f);
+  });
+  results.push({p:q.p,given:q.given,answers,wrong});
+  const ok=!wrong.length;
+  app.querySelectorAll('[data-f]').forEach(el=>{
+    const f=el.dataset.f; el.disabled=true;
+    if(wrong.includes(f)) el.insertAdjacentHTML('afterend',`<div class="bad">✗ ${esc(q.p[f])}</div>`);
+    else el.insertAdjacentHTML('afterend',`<div class="ok">✓</div>`);
+  });
+  $('#sub').outerHTML=`<button id="next">${idx+1<queue.length?'Next':'Finish'}</button>`;
+  $('#next').focus();
+  $('#next').onclick=()=>{ idx++; show() };
+}
+
+function summary(){
+  const missed=results.filter(r=>r.wrong.length);
+  const total=results.reduce((n,r)=>n+F.length-r.given.length,0);
+  const bad=results.reduce((n,r)=>n+r.wrong.length,0);
+  app.onkeydown=null;
+  app.innerHTML=`<h2>${results.length-missed.length} / ${results.length} people fully correct</h2>
+    <p>${total-bad} / ${total} blanks correct</p>
+    <button id="redo">Redo all</button>
+    ${missed.length?`<button id="retry">Retry missed (${missed.length})</button>`:''}
+    <button id="edit">Edit roster</button>
+    ${missed.length?`<h3>Missed</h3><ul>${missed.map(r=>`<li><b>${esc(r.p.first)} ${esc(r.p.last)}</b> — ${esc(r.p.year)}, ${esc(r.p.school)}, ${esc(r.p.major)}, minor: ${esc(r.p.minor)}<br>
+      <small class="bad">${r.wrong.map(f=>`${LABEL[f]}: you said “${esc(r.answers[f]||'(blank)')}”`).join('; ')}</small></li>`).join('')}</ul>`:'<p class="ok">Perfect!</p>'}
+    <h3>Correct</h3><ul>${results.filter(r=>!r.wrong.length).map(r=>`<li>${esc(r.p.first)} ${esc(r.p.last)}</li>`).join('')||'<li>none</li>'}</ul>`;
+  $('#redo').onclick=()=>start(shuffle(people));
+  if($('#retry')) $('#retry').onclick=()=>start(shuffle(missed.map(r=>r.p)));
+  $('#edit').onclick=setup;
+}
+
+setup();
+</script>
+</body>
+</html>
